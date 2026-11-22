@@ -16,20 +16,11 @@
   "skills_on_demand": [
     "cadquery-scripts",
     "shell-environment",
-    "soma-app",
     "3d-printing",
-    "resin-powder",
-    "cnc",
-    "laser",
-    "sheet-metal",
-    "plasma",
     "tolerances",
     "joints",
     "strength",
     "assemblies",
-    "analysis",
-    "animation",
-    "fem",
     "drawings"
   ]
 }

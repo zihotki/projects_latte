@@ -1,6 +1,6 @@
 # Design for filament printing
 
-Use the project's SOMA `3d-printing`, `tolerances`, and `analysis` skills for
+Use the project's shared SOMA `3d-printing` and `tolerances` skills for
 active settings. Record the printer, nozzle, layer height, material, print
 orientation, and critical fits in the project notes.
 
@@ -56,6 +56,5 @@ orientation, and critical fits in the project notes.
   parametric model, also check the combinations that give the smallest
   clearance and the thinnest material.
 - Verify fit in the assembly, including tool access and the full travel of
-  moving parts. Record design assumptions and the checks that still need a
-  physical print. The loose-tenon jigs use the A1's 256 × 256 mm bed, a 0.4 mm
+  moving parts. The loose-tenon jigs use the A1's 256 × 256 mm bed, a 0.4 mm
   nozzle, 0.20 mm layers, and room for 4 mm brims. [Bambu Lab A1 specifications](https://cdn1.bambulab.com/documentation/quick-start-a75adcb1d5d5e/Quick%20Start%20Guide%20for%20A1.pdf)

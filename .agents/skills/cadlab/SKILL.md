@@ -23,7 +23,7 @@ before initialization. `cadlab paths` gives the shared template directory.
 
 - **Modeling** uses `design-workflow.md` and `cadquery.md`. For adjustable
   dimensions, see `parametric.md`.
-- **Filament printing** uses `3d-printing.md`, `tolerances.md`, and `analysis.md`.
+- **Filament printing** uses `3d-printing.md` and `tolerances.md`.
   See also the [CAD Lab FDM guide](../../../cadlab/FDM-DESIGN.md).
 - **Assembly and fit** use `assemblies.md`, `joints.md`, and `tolerances.md`.
 
