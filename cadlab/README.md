@@ -75,6 +75,10 @@ Use project-specific checks when they apply. The
 [CAD Lab skill](../.agents/skills/cadlab/SKILL.md) explains the modeling and
 review workflow.
 
+For printed parts, define a print foundation for each part before detailing
+the geometry. The [FDM design guide](FDM-DESIGN.md#design-choices-and-cadquery-helpers)
+links the portable CadQuery helpers and the two-part SOMA example.
+
 ## Files and troubleshooting
 
 Keep model code, inputs, project instructions, `.soma/project.json`, and

@@ -24,22 +24,30 @@ before initialization. `cadlab paths` gives the shared template directory.
 - **Modeling** uses `design-workflow.md` and `cadquery.md`. For adjustable
   dimensions, see `parametric.md`.
 - **Filament printing** uses `3d-printing.md` and `tolerances.md`.
-  See also the [CAD Lab FDM guide](../../../cadlab/FDM-DESIGN.md).
+  Use the [FDM guide and helpers](../../../cadlab/FDM-DESIGN.md#design-choices-and-cadquery-helpers)
+  to choose print details and reuse CadQuery geometry. Pass the dimensions
+  from the part, hardware, and print profile.
 - **Assembly and fit** use `assemblies.md`, `joints.md`, and `tolerances.md`.
 
-The CAD Lab workflow below takes precedence for design acceptance, reporting,
-and verification.
+Follow the CAD Lab workflow below for orientation, finishing, and
+verification. Use the settings from the intended print profile.
 
 ## Model and verify
 
 1. Identify the requested changes and the dimensions, interfaces, and functions
    to preserve. For a correction, reproduce the issue in the relevant view or
    section when possible. Ask only when missing information prevents a sound
-   design decision.
+   design decision. Before detailing each printable part, define its own
+   foundation in model code. Use its intended bed contact face or the common
+   plane of its contact pads. Use that foundation for the part's print-specific
+   features, print view, and export. In print orientation the foundation is
+   at Z=0, and the part lies on or above it. Use one layer-height parameter
+   for all layers, with a 0.20 mm default. Derive layer-dependent features
+   from it and preserve the required fit and working dimensions.
 2. Complete and check the base geometry, dimensions, fit, and function. Add
-   chamfers and other finishing features last. After a base geometry change,
-   check the intended finish on the rebuilt solid, including affected transitions
-   and new edges.
+   the print details the part needs, then chamfer or fillet selected edges
+   last. After a base geometry or foundation change, check the affected
+   clearances, working faces, and edge transitions on the rebuilt solid.
 3. Verify the requested change and the features it affects through dependencies.
    Preserve geometry and function outside the requested change. Inspect finished
    parts in assembly and in print orientation where applicable. For printed
