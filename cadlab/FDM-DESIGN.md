@@ -206,11 +206,10 @@ its required height, such as the minimum depth of a screw-head recess.
 | Select hardware and how it enters the part. | Use `zip_tie_channel_cutter` for an arched tie passage and `ribbed_screw_bore_cutter` for a bore in which the screw forms its own thread. Supply the hardware and material dimensions. |
 | Choose where to split parts, how to locate them, and how to carry the load. | Model these features in the part. Apply native CadQuery chamfers and fillets to selected edges as the last modeling operations. |
 
-Copy [the helper module](projects/fdm-example/parts/fdm.py) to the new
-project's `parts/fdm.py` and import the operations it needs. CadQuery is
-its only dependency. The module travels with the project in a standalone
-CadQuery export. The cutter functions return the volume to subtract. For helpers
-that take an entry or surface plane, point its normal into the material.
+Import the operations you need from `soma.fdm` in the local SOMA fork.
+Standalone CadQuery exports include the helpers when the model uses them.
+The cutter functions return the volume to subtract. For helpers that take
+an entry or surface plane, point its normal into the material.
 
 Open the [FDM example](projects/fdm-example/model.py) in SOMA:
 

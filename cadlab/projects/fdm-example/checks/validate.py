@@ -85,7 +85,6 @@ def validate() -> None:
     with tempfile.TemporaryDirectory(prefix="cadlab-fdm-check-") as directory:
         root = Path(directory)
         shutil.copy2(PROJECT / "model.py", root / "model.py")
-        shutil.copytree(PROJECT / "parts", root / "parts")
         cases = (
             (6, 0.20, 4.40),
             (8, 0.20, 4.40),

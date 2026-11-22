@@ -77,7 +77,8 @@ review workflow.
 
 For printed parts, define a print foundation for each part before detailing
 the geometry. The [FDM design guide](FDM-DESIGN.md#design-choices-and-cadquery-helpers)
-links the portable CadQuery helpers and the two-part SOMA example.
+maps design choices to the shared `soma.fdm` helpers and links the two-part
+SOMA example.
 
 ## Files and troubleshooting
 

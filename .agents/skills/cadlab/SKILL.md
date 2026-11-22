@@ -24,9 +24,9 @@ before initialization. `cadlab paths` gives the shared template directory.
 - **Modeling** uses `design-workflow.md` and `cadquery.md`. For adjustable
   dimensions, see `parametric.md`.
 - **Filament printing** uses `3d-printing.md` and `tolerances.md`.
-  Use the [FDM guide and helpers](../../../cadlab/FDM-DESIGN.md#design-choices-and-cadquery-helpers)
-  to choose print details and reuse CadQuery geometry. Pass the dimensions
-  from the part, hardware, and print profile.
+  Use the [FDM design guide](../../../cadlab/FDM-DESIGN.md#design-choices-and-cadquery-helpers)
+  to choose print details. Import the shared helpers from `soma.fdm` and
+  pass the dimensions from the part, hardware, and print profile.
 - **Assembly and fit** use `assemblies.md`, `joints.md`, and `tolerances.md`.
 
 Follow the CAD Lab workflow below for orientation, finishing, and

@@ -2,8 +2,7 @@
 
 import cadquery as cq
 from soma import add_part, param
-
-from parts.fdm import (
+from soma.fdm import (
     DEFAULT_LAYER_HEIGHT,
     counterbore_cutter,
     foundation_from_face,
