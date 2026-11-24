@@ -1,0 +1,26 @@
+{
+  "id": "d40aea65-e98a-4e6e-a2d4-150b4665df71",
+  "name": "hinged-box",
+  "api_version": 1,
+  "app_version": "0.11.0",
+  "entry": "model.py",
+  "main_output": "output/model.step",
+  "created": "2026-11-22T17:33:04.761Z",
+  "requirements": ".soma/requirements.txt",
+  "skills": [
+    "design-workflow",
+    "cadquery",
+    "parametric",
+    "standard-parts"
+  ],
+  "skills_on_demand": [
+    "cadquery-scripts",
+    "shell-environment",
+    "3d-printing",
+    "tolerances",
+    "joints",
+    "strength",
+    "assemblies",
+    "drawings"
+  ]
+}
