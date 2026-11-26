@@ -99,9 +99,18 @@ describe('getServerConfig', () => {
     });
   });
 
+  it('uses Aspire URI when its .NET connection string is not a URL', () => {
+    expect(
+      getServerConfig({
+        CATALOG_URI: 'postgresql://aspire/catalog',
+        ConnectionStrings__catalog: 'Host=aspire;Database=catalog',
+      }).databaseUrl,
+    ).toBe('postgresql://aspire/catalog');
+  });
+
   it('requires a database URL without exposing credentials', () => {
     expect(() => getServerConfig({})).toThrow(
-      'ConnectionStrings__catalog or DATABASE_URL must be configured',
+      'CATALOG_URI, ConnectionStrings__catalog, or DATABASE_URL must be configured',
     );
     expect(() =>
       getServerConfig({ DATABASE_URL: 'not a url:with-secret' }),

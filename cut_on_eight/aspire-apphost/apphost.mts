@@ -38,7 +38,7 @@ await api.withHttpEndpoint({ env: 'CUT_ON_EIGHT_PORT' });
 await api.withExternalHttpEndpoints();
 await api.withReference(catalog);
 await api.withReference(qdrant);
-await api.withReference(nats);
+await api.waitFor(nats);
 await api.withEnvironment('NATS_URL', 'nats://127.0.0.1:4222');
 await passEmbeddingEnvironment(api);
 await api.waitForCompletion(migrations);
@@ -56,7 +56,7 @@ const relay = await builder.addJavaScriptApp('outbox-relay', '../apps/server', {
 });
 await relay.withPnpm({ install: false });
 await relay.withReference(catalog);
-await relay.withReference(nats);
+await relay.waitFor(nats);
 await relay.withEnvironment('NATS_URL', 'nats://127.0.0.1:4222');
 await relay.waitForCompletion(migrations);
 
@@ -70,7 +70,7 @@ const searchIndexer = await builder.addJavaScriptApp(
 await searchIndexer.withPnpm({ install: false });
 await searchIndexer.withReference(catalog);
 await searchIndexer.withReference(qdrant);
-await searchIndexer.withReference(nats);
+await searchIndexer.waitFor(nats);
 await searchIndexer.withEnvironment('NATS_URL', 'nats://127.0.0.1:4222');
 await passEmbeddingEnvironment(searchIndexer);
 await searchIndexer.waitForCompletion(migrations);
@@ -89,7 +89,7 @@ await thumbnails.withHttpEndpoint({
 });
 await thumbnails.withExternalHttpEndpoints();
 await thumbnails.withReference(catalog);
-await thumbnails.withReference(nats);
+await thumbnails.waitFor(nats);
 await thumbnails.withEnvironment('NATS_URL', 'nats://127.0.0.1:4222');
 await thumbnails.waitForCompletion(migrations);
 

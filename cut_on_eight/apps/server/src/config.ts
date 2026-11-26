@@ -91,10 +91,12 @@ export function getServerConfig(
   assertUrl(natsUrl, ['nats:', 'tls:'], 'NATS URL');
 
   const databaseUrl =
-    environment.ConnectionStrings__catalog ?? environment.DATABASE_URL;
+    environment.CATALOG_URI ??
+    environment.ConnectionStrings__catalog ??
+    environment.DATABASE_URL;
   if (databaseUrl === undefined || databaseUrl.trim() === '') {
     throw new Error(
-      'ConnectionStrings__catalog or DATABASE_URL must be configured',
+      'CATALOG_URI, ConnectionStrings__catalog, or DATABASE_URL must be configured',
     );
   }
   assertUrl(databaseUrl, ['postgres:', 'postgresql:'], 'database URL');
