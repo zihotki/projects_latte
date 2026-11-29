@@ -95,8 +95,14 @@ def make_view_assembly(model, shapes: dict, name: str = "space"):
     for ident, shape in shapes.items():
         part = by_id[ident]
         bands = part.get("edge_banding", [])
+        base_color = part.get("preview_color")
         if not bands:
-            assembly.add(shape, name=ident, color=cq.Color(0.91, 0.92, 0.90, 1))
+            assembly.add(
+                shape, name=ident,
+                color=(
+                    _cad_color(base_color) if base_color else cq.Color(0.91, 0.92, 0.90, 1)
+                ),
+            )
             continue
         grouped: dict[str, list] = {}
         band_faces = {band["id"]: [] for band in bands}
@@ -117,7 +123,7 @@ def make_view_assembly(model, shapes: dict, name: str = "space"):
                     assigned = band["id"]
                     break
             if assigned is None:
-                grouped.setdefault("#e8ebe6", []).append(face)
+                grouped.setdefault(base_color or "#e8ebe6", []).append(face)
             else:
                 band_faces[assigned].append(face)
         for band in bands:

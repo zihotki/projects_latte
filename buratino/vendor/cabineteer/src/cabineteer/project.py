@@ -39,7 +39,7 @@ from .joinery import (
     BiscuitSpec,
     DowelSpec,
 )
-from .layout import (LayoutNode, LayoutLeaf, Frame, Row, Stack, CabinetRef, Bounds3D,
+from .layout import (LayoutNode, LayoutLeaf, Frame, Row, Stack, CabinetRef, Bounds3D, Worktop,
                      layout_from_dict, layout_to_dict)
 from .spaces import (Carcass, Space, Split, Divider, Fixed, Fr, DrawerBox, Door,
                      AppliedDrawerFront, AppliedFaceboard, AssemblyModule, AssemblyRef,
@@ -263,7 +263,7 @@ def _read_input(value):
     types = {cls.__name__: cls for cls in (
         Carcass, Space, Split, Divider, Fixed, Fr, Natural, DrawerBox, Door,
         AppliedDrawerFront, AppliedFaceboard, Insets, AssemblyRef, AssemblyModule,
-        SpaceCabinetDefinition, CabinetRef, Frame, Row, Stack, LayoutLeaf, Bounds3D,
+        SpaceCabinetDefinition, CabinetRef, Frame, Row, Stack, LayoutLeaf, Bounds3D, Worktop,
         ProfileAssemblySpec, RoofProfile, ProfiledBox, ProfileFaceSpec,
         ProfileDrawerSpec, ProfileShelfSpec, ProfileLowerDrawerSpec,
         Pocket, Rabbet, Bevel, Groove, Bore, Mortise, DominoJoint, DominoRow,

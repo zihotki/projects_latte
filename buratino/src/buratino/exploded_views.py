@@ -22,6 +22,7 @@ _MOVES = {
     "side_right": (1, 0, 0),
     "bottom": (0, 0, -1),
     "top": (0, 0, 1),
+    "worktop": (0, 0, 1.45),
     "back": (0, 1, 0),
     "front": (0, -1, 0),
     "divider": (0, 0, 0),

@@ -405,6 +405,9 @@ const BOX_RE  = /^bay\\d+_drawer\\d+(?:_\\d+)?$/;
 // finish; the /_\\d+/ tolerates GLTFLoader dedup suffixes.
 const HARDWARE_RE = /^(bay\\d+_(?:door)?pull\\d+|foot|worktop_leg\\d+)(?:_\\d+)*$/;
 function classifyWood(root) {
+  const flatParts = new Set((window.cabinetViewerData?.parts ?? [])
+    .filter(part => part.preview_color)
+    .map(part => THREE.PropertyBinding.sanitizeNodeName(part.role ?? part.id)));
   root.traverse(obj => {
     if (!obj.isMesh) return;
     // Manga scale-reference meshes keep their own drawn covers — never wood.
@@ -414,6 +417,7 @@ function classifyWood(root) {
     let isHardware = false, isBox = false;
     for (let d = 0, n = obj; d < 6 && n; d++, n = n.parent) {
       const nm = n.name || '';
+      if (flatParts.has(THREE.PropertyBinding.sanitizeNodeName(nm))) return;
       if (HARDWARE_RE.test(nm)) { isHardware = true; break; }
       if (BOX_RE.test(nm))      { isBox = true; break; }
     }

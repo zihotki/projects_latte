@@ -10,7 +10,7 @@ from .allocation import Fixed, Fr, Natural
 from .front_boundaries import resolve_front_boundaries
 from .hardware import get_hinge, get_slide
 from .joinery import DominoJoinery, DrawerJoineryStyle, component_domino_rows, validate_domino_joinery
-from .layout import CabinetRef, Frame, Row, Stack, resolve_layout
+from .layout import CabinetRef, Frame, Row, Stack, Worktop, resolve_layout
 from .spaces import (AppliedDrawerFront, AppliedFaceboard, AssemblyRef, Carcass,
                      Divider, Door, DrawerBox, Insets, PhysicalPartPlan, ResolvedModel, Space, Split, _input, _integer,
                      _name, _number, resolve_model)
@@ -54,8 +54,10 @@ def _validate_carcass(carcass, path):
     for axis in ("width", "height"):
         _validate_size_request(getattr(carcass, axis), f"{path}.{axis}")
     _number(carcass.depth, path + ".depth")
-    for field in ("side_thickness", "bottom_thickness", "top_thickness", "back_thickness"):
+    for field in ("side_thickness", "back_thickness"):
         _number(getattr(carcass, field), f"{path}.{field}")
+    for field in ("bottom_thickness", "top_thickness"):
+        _number(getattr(carcass, field), f"{path}.{field}", zero=True)
     if carcass.back_height is not None:
         _number(carcass.back_height, f"{path}.back_height")
     for field in ("door_gap", "drawer_front_gap", "outer_reveal"):
@@ -122,8 +124,10 @@ def _validate_space_inputs(space, path, *, root=False):
     if split.allowance_edge is not None and split.allowance_edge not in edges:
         raise ValueError(f"{path}: invalid allowance edge {split.allowance_edge!r}")
     children = split.children
-    if not children or not isinstance(children[0], Space) or not isinstance(children[-1], Space):
-        raise ValueError(f"{path}: split must start and end with a space")
+    if not any(isinstance(child, Space) for child in children):
+        raise ValueError(f"{path}: split must contain a space")
+    if split.axis == "width" and not all(isinstance(child, Space) for child in (children[0], children[-1])):
+        raise ValueError(f"{path}: a width split must start and end with a space")
     names = set()
     for index, child in enumerate(children):
         if not isinstance(child, (Space, Divider)):
@@ -133,8 +137,10 @@ def _validate_space_inputs(space, path, *, root=False):
             raise ValueError(f"{path}: duplicate child name {child.name!r}")
         names.add(child.name)
         if isinstance(child, Divider):
-            if not isinstance(children[index-1], Space) or not isinstance(children[index+1], Space):
-                raise ValueError(f"{path}/{child.name}: divider must separate spaces")
+            if (index and not isinstance(children[index-1], Space)) or (
+                index + 1 < len(children) and not isinstance(children[index+1], Space)
+            ):
+                raise ValueError(f"{path}/{child.name}: divider cannot touch another divider")
             validate_domino_joinery(child.joinery, f"{path}/{child.name}.joinery", inherit=True)
             if child.role == "adjustable" and isinstance(child.joinery, DominoJoinery):
                 raise ValueError(f"{path}/{child.name}: adjustable divider cannot have fixed joinery")
@@ -277,7 +283,7 @@ def _validate_graph(project, definitions, modules):
             _number(node.gap_mm, path + " gap", zero=True)
             if isinstance(node, Stack) and node.depth_mm is not None:
                 _number(node.depth_mm, path + " depth")
-            if not node.children or any(not isinstance(child, (CabinetRef, Frame, Row, Stack)) for child in node.children):
+            if not node.children or any(not isinstance(child, (CabinetRef, Frame, Worktop, Row, Stack)) for child in node.children):
                 raise ValueError(f"{path}: invalid layout child")
             if len({child.name for child in node.children}) != len(node.children):
                 raise ValueError(f"{path}: layout children must have distinct names")
@@ -289,6 +295,10 @@ def _validate_graph(project, definitions, modules):
         elif isinstance(node, Frame):
             _name(node.name, path)
             node.rails()
+        elif isinstance(node, Worktop):
+            _name(node.name, path)
+            for dimension in (node.width_mm, node.depth_mm, node.height_mm):
+                _number(dimension, path + " worktop dimension")
         else:
             raise ValueError(f"{path}: invalid assembly node {type(node).__name__}")
 
@@ -308,7 +318,7 @@ def _intrinsic(node, axis, definitions, path):
     if isinstance(node, CabinetRef):
         carcass = definitions[node.definition].carcass
         request = (carcass.width, carcass.depth, carcass.height)[axis]
-    elif isinstance(node, Frame):
+    elif isinstance(node, (Frame, Worktop)):
         request = (node.width_mm, node.depth_mm, node.height_mm)[axis]
     elif isinstance(node, (Row, Stack)):
         request = (node.size_x, Natural(), node.size_z)[axis]
@@ -486,6 +496,14 @@ def resolve_space_assembly(project):
             size = (box.width_mm, box.depth_mm, box.height_mm)
             if isinstance(node, CabinetRef):
                 cabinet(definitions[node.definition], path, placement.origin_mm, size, host)
+            elif isinstance(node, Worktop):
+                part = box_part(
+                    path, "worktop", size, placement.origin_mm, node.material, size[2], 2,
+                    report_member="worktop", report_item=path, preview_color=node.preview_color,
+                )
+                if host and any(a < b-1e-6 or c > d+1e-6 for a,b,c,d in zip(part["bounds"][0], host[0], part["bounds"][1], host[1])):
+                    raise ValueError(f"{path}: worktop protrudes outside host clear space")
+                parts.append(part)
             elif isinstance(node, Frame):
                 placements.append(dict(id=path, kind="frame", origin=list(placement.origin_mm), size=list(size), structural_bounds=_bounds_dict(box)))
                 for rail in node.rails():

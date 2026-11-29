@@ -29,6 +29,7 @@ to build a new project. Start from a runnable example:
 
 - [Rectangular cabinet with drawer boxes and applied fronts](projects/spaces-fixed-drawers/project.py)
 - [Rectangular cabinet with drawers and an open space](projects/spaces-fixed-open/project.py)
+- [Eurobox cabinet with slide-in storage on planks](projects/eurobox-cabinet/project.py)
 - [Parent door over internal spaces](projects/spaces-covered-drawers/project.py)
 - [Cabinet row with doors and a drawer front](projects/space-assembly-fronts/project.py)
 - [Nested bare insert and complete cabinet](projects/space-nested-inserts/project.py)

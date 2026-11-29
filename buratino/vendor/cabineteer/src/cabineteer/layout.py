@@ -49,6 +49,14 @@ class LayoutLeaf:
 
 
 @dataclass(frozen=True)
+class Worktop(LayoutLeaf):
+    """A standalone horizontal plate in a Space layout."""
+
+    material: str = "mdf"
+    preview_color: str | None = None
+
+
+@dataclass(frozen=True)
 class Frame:
     """A four-rail support frame with a rectangular carcass envelope."""
 

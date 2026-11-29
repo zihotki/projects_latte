@@ -211,8 +211,12 @@ def _input(value: Any) -> Any:
 
 def resolve_model(carcass: Carcass, root: Space, fronts: tuple[Door | AppliedDrawerFront | AppliedFaceboard, ...] | list[Door | AppliedDrawerFront | AppliedFaceboard] = (), *, _bare: bool = False, _defer_joinery: bool = False) -> ResolvedModel:
     """Resolve an applied-back, butt carcass and its rectangular clear spaces."""
-    for k in ("width", "height", "depth", "side_thickness", "bottom_thickness", "top_thickness", "back_thickness"):
+    for k in ("width", "height", "depth", "side_thickness", "back_thickness"):
         _number(getattr(carcass, k), f"carcass.{k}")
+    bottom_thickness = _number(carcass.bottom_thickness, "carcass.bottom_thickness", zero=True)
+    top_thickness = _number(carcass.top_thickness, "carcass.top_thickness", zero=True)
+    bottom_id = "/carcass/bottom" if bottom_thickness else None
+    top_id = "/carcass/top" if top_thickness else None
     if carcass.back_height is not None:
         _number(carcass.back_height, "carcass.back_height")
         if carcass.back_height < carcass.height:
@@ -257,25 +261,29 @@ def resolve_model(carcass: Carcass, root: Space, fronts: tuple[Door | AppliedDra
     if not _bare:
         # Existing panel dimension helpers are the source of butt carcass stock.
         side = carcass_panel(cfg, "side")
-        bottom = carcass_panel(cfg, "bottom")
         top = carcass_panel(cfg, "top")
         back = back_capture_geometry(cfg)
         full_width = carcass.horizontal_panels_full_width
         side_z = carcass.bottom_thickness if full_width else 0
         side_height = cfg.interior_height if full_width else carcass.height
         panel_x = 0 if full_width else carcass.side_thickness
-        panel_width = carcass.width if full_width else bottom.length
+        panel_width = carcass.width if full_width else top.length
         part("/carcass/side_left", "carcass", (0,0,side_z), (carcass.side_thickness,side.width,side_height), carcass.material, carcass.side_thickness, 0, report_member="side_left")
         part("/carcass/side_right", "carcass", (carcass.width-carcass.side_thickness,0,side_z), (carcass.side_thickness,side.width,side_height), carcass.material, carcass.side_thickness, 0, report_member="side_right")
-        part("/carcass/bottom", "carcass", (panel_x,0,0), (panel_width,bottom.width,carcass.bottom_thickness), carcass.material, carcass.bottom_thickness, 2, report_member="bottom")
-        part("/carcass/top", "carcass", (panel_x,0,carcass.height-carcass.top_thickness), (panel_width,top.width,carcass.top_thickness), carcass.material, carcass.top_thickness, 2, report_member="top")
+        if bottom_id:
+            bottom = carcass_panel(cfg, "bottom")
+            part(bottom_id, "carcass", (panel_x,0,0), (panel_width,bottom.width,bottom_thickness), carcass.material, bottom_thickness, 2, report_member="bottom")
+        if top_id:
+            part(top_id, "carcass", (panel_x,0,carcass.height-top_thickness), (panel_width,top.width,top_thickness), carcass.material, top_thickness, 2, report_member="top")
         part("/carcass/back", "carcass", (0,carcass.depth-carcass.back_thickness,0), (back.width,carcass.back_thickness,carcass.back_height or back.height), carcass.back_material, carcass.back_thickness, 1, report_member="back")
 
-        for member in ("side_left", "side_right", "bottom", "top"):
-            contact("/carcass/back", "/carcass/" + member, "butt")
-        for side_name in ("side_left", "side_right"):
-            for panel_name in ("bottom", "top"):
-                contact("/carcass/" + side_name, "/carcass/" + panel_name, "butt", carcass.joinery)
+        sides = ("/carcass/side_left", "/carcass/side_right")
+        horizontal = (bottom_id, top_id)
+        for member in (*sides, *horizontal):
+            contact("/carcass/back", member, "butt")
+        for side_id in sides:
+            for panel_id in horizontal:
+                contact(side_id, panel_id, "butt", carcass.joinery)
 
     def visit(space: Space, path: str, origin: tuple, size: tuple, boundaries: dict[str, str | None]) -> None:
         if id(space) in active:
@@ -343,8 +351,10 @@ def resolve_model(carcass: Carcass, root: Space, fronts: tuple[Door | AppliedDra
             if edge not in edges:
                 raise ValueError(f"{path}: invalid allowance edge {edge!r}")
             children = split.children
-            if not children or not isinstance(children[0], Space) or not isinstance(children[-1], Space):
-                raise ValueError(f"{path}: split must start and end with a space")
+            if not any(isinstance(child, Space) for child in children):
+                raise ValueError(f"{path}: split must contain a space")
+            if axis == 0 and not all(isinstance(child, Space) for child in (children[0], children[-1])):
+                raise ValueError(f"{path}: a width split must start and end with a space")
             names = set()
             fixed = 0
             weighted = []
@@ -356,8 +366,10 @@ def resolve_model(carcass: Carcass, root: Space, fronts: tuple[Door | AppliedDra
                     raise ValueError(f"{path}: duplicate child name {child.name!r}")
                 names.add(child.name)
                 if isinstance(child, Divider):
-                    if not isinstance(children[i-1], Space) or not isinstance(children[i+1], Space):
-                        raise ValueError(f"{path}/{child.name}: divider must separate spaces")
+                    if (i and not isinstance(children[i-1], Space)) or (
+                        i + 1 < len(children) and not isinstance(children[i+1], Space)
+                    ):
+                        raise ValueError(f"{path}/{child.name}: divider cannot touch another divider")
                     fixed += _integer(child.thickness, path + "/" + child.name + " thickness")
                 elif isinstance(child.size, Fixed):
                     fixed += _integer(child.size.mm, path + "/" + child.name + " size")
@@ -425,8 +437,8 @@ def resolve_model(carcass: Carcass, root: Space, fronts: tuple[Door | AppliedDra
 
     _name(root.name, "root")
     if root.size is not None: raise ValueError("root: size comes from carcass")
-    visit(root, "/"+root.name, (0,0,0) if _bare else (carcass.side_thickness,0,carcass.bottom_thickness), dims,
-          dict(left=None, right=None, bottom=None, top=None, back=None) if _bare else dict(left="/carcass/side_left", right="/carcass/side_right", bottom="/carcass/bottom", top="/carcass/top", back="/carcass/back"))
+    visit(root, "/"+root.name, (0,0,0) if _bare else (carcass.side_thickness,0,bottom_thickness), dims,
+          dict(left=None, right=None, bottom=None, top=None, back=None) if _bare else dict(left="/carcass/side_left", right="/carcass/side_right", bottom=bottom_id, top=top_id, back="/carcass/back"))
     def reference(ref: str, records: list[dict], kind: str) -> dict:
         matches = [r for r in records if r["id"] == ref or (not ref.startswith("/") and r["id"].rsplit("/",1)[-1] == ref)]
         if len(matches) != 1:

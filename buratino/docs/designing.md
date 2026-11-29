@@ -14,6 +14,7 @@ and export frames. Read it before adding geometry or machining logic.
 | Design | Start from | Model |
 | --- | --- | --- |
 | Rectangular carcass with clear spaces, drawers, doors, or fronts | [spaces-fixed-drawers](../projects/spaces-fixed-drawers/project.py) | `SpaceModelSpec` |
+| Cabinet with several bays for boxes | [eurobox-cabinet](../projects/eurobox-cabinet/project.py) | `BoxBay` and `box_storage_cabinet` |
 | Several rectangular cabinets in a row | [space-assembly-fronts](../projects/space-assembly-fronts/project.py) | `space_cabinets` and `Row` |
 | An insert or cabinet inside a host space | [space-nested-inserts](../projects/space-nested-inserts/project.py) | `AssemblyModule` and `AssemblyRef` |
 | A profiled or sloped assembly | [profile-row-sloped](../projects/profile-row-sloped/project.py) | `ProfileAssemblySpec` |
@@ -23,6 +24,26 @@ Set `Carcass.back_height` when the applied back must extend above the carcass;
 it starts at the carcass bottom and must be at least as high as the carcass.
 Set `Carcass.horizontal_panels_full_width=True` to place the sides between
 full-width top and bottom panels.
+Set `Carcass.bottom_thickness=0` or `Carcass.top_thickness=0` to omit that
+carcass panel.
+
+For box storage, import `BoxBay` and `box_storage_cabinet` from
+`buratino.box_storage`. Use `BoxBay.from_boxes` to enter the box width,
+insertion depth, and heights from bottom to top. The preset adds 5 mm of total
+side clearance by default. Set `vertical_clearance` for the gap above each box.
+Use `top_clearance` to set a different minimum above the top box. Enter
+cabinet height including the toe kick and worktop, and body depth measured
+before the applied back. Put the returned definition in `space_cabinets` and
+use the returned stack as the project layout or as a child in a `Row`.
+
+Use `BoxBay.from_openings` to enter clear dimensions directly. For
+example, `BoxBay.from_openings("left", width=305, heights=(215, 185, 135, None))`
+sets the first three openings from bottom to top. The last opening uses the
+height left after the other openings and planks. Use one `None` per bay at
+most. Use the same height list in several bays to align their shelves, or
+give each bay its own list. Buratino adds plank thickness and partitions.
+You can use both methods in the same cabinet.
+
 Space models do not define sloped or changing-height clear spaces. Use
 `ProfileAssemblySpec` for supported profiled assemblies. See the larger
 [attic clothing storage design](../projects/attic-clothing-storage/project.py) for a
@@ -64,8 +85,9 @@ default, width slack goes on the right and height slack goes at the top. Set
 `top` on height splits, to choose the edge that holds the slack.
 
 `Split` makes regions; it does not add stock. Add a `Divider` between spaces
-when the design needs a physical panel. Its thickness uses the split axis. A
-divider can have the `structural` or `adjustable` role; adjustable dividers are
+when the design needs a physical panel. Its thickness uses the split axis.
+A height split can start or end with a divider to close the adjacent space. A divider
+can have the `structural` or `adjustable` role; adjustable dividers are
 for height splits. Set `depth` to make a shorter divider, such as a front rail.
 Its depth starts at the front after any `recess`; omit it for the full remaining
 depth. Give each space, divider, content item, and front a unique name within
@@ -146,6 +168,8 @@ definitions retain their own carcass sides; the assembly does not add a shared
 wall or divider.
 
 `Row` places children along X. `Stack` places them from bottom to top along Z.
+Use a `Worktop` from `cabineteer.layout` for a separate horizontal plate.
+Place it above its supports in a `Stack`.
 Both use `gap_mm`, alignment, and `size_x` and `size_z` requests (`Fixed`,
 `Fr`, or `Natural`). A `Stack` can set `depth_mm`. These values define the
 group's structural envelope and datum. Children align inside that envelope;
